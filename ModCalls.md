@@ -346,6 +346,93 @@ static bool InflictsOnFire() {
 }
 ```
 
+All of these delegates allow code to be ran like as if we were overriding a hook and each delegate will be ran at the same point in time as each of those override hooks. 
 
-
+That is all you need to know when making your own ModLavaStyle, the example below shows a full example of what all of this combined looks like.
 # Example
+```
+using Terraria.ModLoader;
+using Terraria;
+using System;
+using Microsoft.Xna.Framework;
+using Terraria.ID;
+
+namespace ExampleMod.Content.Biomes
+{
+	public class ExampleModLavaStyle : ModSystem
+	{
+		public static readonly Mod? BiomeLavaMod = ModLoader.TryGetMod("BiomeLava", out Mod obtainedMod) ? obtainedMod : null;
+
+		public override void Load()
+		{
+			if (BiomeLavaMod == null)
+			{
+				return;
+			}
+
+			Mod mod = Mod; //variables
+			string name = "ExampleModLavaStyle";
+			string texture = Mod.Name + "/Content/Biomes/ExampleModLavaStyle";
+			string block = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Block";
+			string slope = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Slope";
+			string waterfall = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Waterfall";
+
+			Func<int> dust = GetSplashDust; //Funcs/delegates
+			Func<int> gore = GetDropletGore;
+			Func<int, int, float, float, float, Vector3> color = ModifyLight;
+			Func<bool> lavaCheck = IsLavaActive;
+
+			Func<bool> lavafallGlow = lavafallGlowmask; //overload 1 Func
+
+			Func<Player, NPC, int, Action> buff = InflictDebuff; //overload 2 Funcs
+			Func<bool> keepFire = InflictsOnFire;
+
+			BiomeLavaMod.Call("ModLavaStyle", mod, name, texture, block, slope, waterfall, dust, gore, color, lavaCheck, lavafallGlow, buff, keepFire);
+		}
+
+		static int GetSplashDust()
+		{
+			return DustID.Honey;
+		}
+
+		static int GetDropletGore()
+		{
+			return GoreID.HoneyDrip;
+		}
+
+		static Vector3 ModifyLight(int x, int y, float r, float g, float b)
+		{
+			return new Vector3(1f, 1f, 1f);
+		}
+
+		static bool IsLavaActive()
+		{
+			return !Main.LocalPlayer.ZoneUnderworldHeight && Main.waterStyle == ModContent.GetInstance<ExampleWaterStyle>().Slot;
+		}
+
+		static bool lavafallGlowmask()
+		{
+			return true;
+		}
+
+		static Action InflictDebuff(Player player, NPC npc, int onfireDuration)
+		{
+			int buffID = BuffID.Ironskin;
+			if (player != null)
+			{
+				player.AddBuff(buffID, (int)(onfireDuration * 1.5));
+			}
+			if (npc != null)
+			{
+				npc.AddBuff(buffID, (int)(onfireDuration * 1.5));
+			}
+			return null;
+		}
+
+		static bool InflictsOnFire()
+		{
+			return false;
+		}
+	}
+}
+```
