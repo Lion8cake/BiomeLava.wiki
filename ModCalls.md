@@ -1,13 +1,17 @@
 BiomeLava has support for ModCalls. If you don't wish to have this mod be required to load your own you can use modcalls to make your own lavastyle. These lavastyles are created the exact same way as ones used by ModLavaStyle and have the same flexibility. There isn't any downsides or upsides to using these modcalls over using a inherited ModLavaStyle.
 
-BiomeLava currently has 3 modcalls which are all variants of adding a new ModLavaStyle. Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
+# ModCalls
+
+BiomeLava currently has 3 modcalls which are all variants of adding a new ModLavaStyle. Each ModCall MUST be put into a Load override method otherwise it will load too late and won't be added. 
+
+Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
 * Call("ModLavaStyle", mod, name, texture, blocktexture, slopetexture, waterfalltexture, dustID, goreID, lightColor, active)
 
 * Call("ModLavaStyle", mod, name, texture, blocktexture, slopetexture, waterfalltexture, dustID, goreID, lightColor, active, waterfallGlowmask)
 
 * Call("ModLavaStyle", mod, name, texture, blocktexture, slopetexture, waterfalltexture, dustID, goreID, lightColor, active, waterfallGlowmask, buffID, keepOnFire)
 
-Here are each of the parameters and what they require:
+## Parameters
 
 ``mod (Mod)``: This gets the mod adding the lavastyle, this allows to track which mod added the lavastyle and allows for lavastyles to be named the same but owned by different mods allow for less conficts.
 
@@ -21,16 +25,41 @@ Here are each of the parameters and what they require:
 
 ``waterfalltexture (string)``: This gets the path of the waterfall texture for the lavastyle so the lavastyle created knows what waterfall texture to use when activated.
 
-``dustID (Func<int>)``: This uses a Func (delegate) to create a space similar to the GetSplashDust from ModLavaStyle. This is used so the lava knows what dust to use when something collides with the lavastyle.
+The rest uses a Func (delegate) to create a space similar to any of the override-able hooks given by ModLavaStyle to allow ModCall users to still have the same ability as those using ModLavaStyle.
 
-``goreID (Func<int>)``: This uses a Func (delegate) to create a space similar to the GetDropletGore from ModLavaStyle. This is used so the lava knows what gore to use when lava drips from a droplet tile.
+``dustID (Func<int>)``: 
+* This is used so the lava knows what dust to use when something collides with the lavastyle.
+* Returns int
+* Runs on content initialization
 
-``lightColor (Func<int, int, float, float, float, Vector3>)``: This uses a Func (delegate) to create a space similar to the ModifyLight from ModLavaStyle. This is used so the lava knows what dust to use when something collides with the lavastyle. The first two ints inside the Func are for the x and y position of liquid and waterfall emitting the light. The next 3 floats are used for getting the usual r, g and b values to modify into the liquids own color. The delegate returns Vector3 which is the light color, if you want to modify say just r then use the g and b floats given in the vector3.
+``goreID (Func<int>)``: 
+* This is used so the lava knows what gore to use when lava drips from a droplet tile.
+* Returns int
+* Runs on content initialization
 
-``active (Func<bool>)``: This uses a Func (delegate) to create a space similar to the IsLavaActive from ModLavaStyle. This is used so the lava knows when to activate.
+``lightColor (Func<int, int, float, float, float, Vector3>)``: 
+* This is used so the lava knows what dust to use when something collides with the lavastyle. The first two ints inside the Func are for the x and y position of liquid and waterfall emitting the light. The next 3 floats are used for getting the usual r, g and b values to modify into the liquids own color. 
+* Returns Vector3, which is the light color. If you want to modify say just r then use the g and b floats given in the vector3.
+* Runs every frame when liquids are given light
 
-``waterfallGlowmask (Func<bool>)``: This uses a Func (delegate) to create a space similar to the LavafallGlowmask from ModLavaStyle. This is used so the lava knows whether or not to allow the waterfalls to have a glowmask or not.
+``active (Func<bool>)``: 
+* This is used so the lava knows when to activate.
+* Returns bool
+* Runs on content initialization
 
-``buffID (Func<Player, NPC, int, Action)``: This uses a Func (delegate) to create a space similar to the InflictDebuff from ModLavaStyle. This is used to inflict debuffs onto players and npcs. The first Player is used to get the instanced player. The second NPC is used to get the instanced npc. The third int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if its null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. return null when making the delegate as Action is there as a sort of void for the player to do what they want for the buffs. 
+``waterfallGlowmask (Func<bool>)``: 
+* This is used so the lava knows whether or not to allow the waterfalls to have a glowmask or not.
+* Returns bool
+* Runs on content initialization
 
-``keepOnFire (Func<bool>)``: This uses a Func (delegate) to create a space similar to the InflictsOnFire from ModLavaStyle. This is used so the lava knows whether or not to allow OnFire to still be inflicted apon entering the lavastyle.
+``buffID (Func<Player, NPC, int, Action)``: 
+* This is used to inflict debuffs onto players and npcs. The first Player is used to get the instanced player. The second NPC is used to get the instanced npc. The third int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if its null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. 
+* Returns Action, but its recommended to return null when making the delegate as Action is there as a sort of void for the user to do what they want for the buffs. 
+* Runs Every time a player or NPC is given the On Fire! debuff when colliding with lava.
+* Is NOT called when the config ``Lava style debuffs`` is disabled
+
+``keepOnFire (Func<bool>)``: 
+* This is used so the lava knows whether or not to allow On Fire! to still be inflicted apon entering the lavastyle.
+* Returns bool
+* Runs on content initialization
+* Is NOT called when the config ``Lava style debuffs`` is disabled
