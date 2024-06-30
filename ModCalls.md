@@ -80,10 +80,20 @@ using Terraria;
 using System;
 using Microsoft.Xna.Framework;
 
-namespace ExampleMod
+namespace ExampleMod.Content.Biomes
 {
 	public class ExampleModLavaStyle : ModSystem
 	{
 	}
 }
 ```
+
+Inside this new class we then have to get the BiomeLava mod. If you plan on adding multiple ModLavaStyles or have a more organised file for finding mods I would recommend putting the following there. For this example we will put the field inside of this class instead of its own dedicated class.
+
+Tmodloader gives us a very simple and easy to use tool to find mods that we don't have to reference in our mod by getting its class name as a string but first we should create a field to store the biomelava mod. We create a new field thats public, static and readonly and its type is ``Mod`` that is also nullable (the ``?`` after the keyword ``Mod``):
+
+``public static readonly Mod? BiomeLava``
+
+we then set this field to the BiomeLava mod by using ``ModLoader.TryGetMod``. This method will output either the ``true`` or ``false`` depending on whether the mod is enabled or not. In TryGetMod's first parameter we should put the string ``"BiomeLava"`` as this is biomelava's internal name that it's identified by in tmodloader. With the second and last parameter we then out a new Mod variable that we set the field with. If the ``ModLoader.TryGetMod`` is false then we equate the field to null to signify that the mod (biomelava) isn't enabled. This should look something like:
+
+``ModLoader.TryGetMod("BiomeLava", out Mod obtainedMod) ? obtainedMod : null``
