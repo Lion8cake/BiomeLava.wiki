@@ -189,21 +189,27 @@ This section will walkthrough the first 6 parameters of the modcall, namely:
 * slope texture
 * waterfall texture
 
+
 Firstly, mod:
+
 The first parameter here is for a ``Mod``, this is for your mod's instanced mod. This can be gotten either by using the keyword ``this`` in your inherited mod class auto generated with your mod's name as the class name or in any other class can be gotten either with the keyword ``Mod``.
 
 For our example it should look like:
 
 ``Mod mod = Mod;``
 
+
 Secondly, name:
+
 The second parameter here is for a ``string``, this is for your liquid's name. This is what the lavastyleloader uses to identify the lavastyle as. This can be set to anything but remember that no two ModLavaStyles can have the same name. Here we'll set it to what we want our ModLavaStyle to be known by which we will use ``"ExampleModLavaStyle"``
 
 For our example it should look like:
 
 ``string name = "ExampleModLavaStyle";``
 
-Thirdly, Fourthly, Fifthly and lastly, texture:
+
+Thirdly, Fourthly, Fifthly and lastly, texture/block/slope/waterfall:
+
 The third, fourth, fifth and sixth parameter here is for another ``string``, this is for the path to your liquid's texture, liquid's block texture, liquid's slope texture and the liquid's waterfall texture. This should include the Modname + the folders between + Asset name.
 
 For our example it should look like (also what the asset should look like):
@@ -229,9 +235,9 @@ This section will walkthrough the last few variables that use funcs/delegates, n
 * Buff void
 * Onfire bool
 
-Firstly, how do I use Func<int>/Func<Player, NPC, int, Action>?
+Firstly, how do I use ``Func<T>/Func<T, T>``?
 
-Funcs/delegates are the use of putting methods into a variables listed as Func<>s. Each delegate requires a method and for biomelava each parameter should have its own method. The Func determines what parameters the method can have and what the method must return. The last type in the Func is what the method must return and the others are parameters. All code inside each method will be ran when the parameter is called.
+Funcs/delegates are a Type that safely contains a method. Each delegate requires a method and for biomelava each parameter should have its own method. The Func determines what parameters the method can have and what the method must return. The last type in the Func is what the method must return and the others are parameters. All code inside each method will be ran when the parameter is called.
 
 Heres an example of a Func/delegate in the context of our ExampleModLavaStyle.
 
@@ -247,7 +253,9 @@ static int GetSplashDust() {
 
 Each delegate parameter will use a new method that returns a value.
 
+
 Firstly, dust:
+
 The seventh parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Dust ID for the splash dusts for your lavastyle. Return DustID.Lava if you want the normal lava dust bubbles.
 
 For our example it should look like:
@@ -260,7 +268,9 @@ static int GetSplashDust() {
 }
 ```
 
+
 Secondly, gore:
+
 The eighth parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Gore ID for the lava droplet gore for your lavastyle. Return GoreID.LavaDrip if you want the normal lava gore droplet.
 
 For our example it should look like:
@@ -273,7 +283,9 @@ static int GetDropletGore() {
 }
 ```
 
+
 Thirdly, color:
+
 The nineth parameter here has the type ``Func<int, int, float, float, float, Vector3>``. The method created must return ``Vector3`` and has two int parameters and 3 float parameters (x, y, r, g, b). This gets the Light color for the lavastyle. Return ``new Vector3(r, g, b)`` if you want to keep the classic orange light color. The provided x and y parameters can be used to modify at what position does the lava glow a different color.
 
 For our example it should look like:
@@ -286,7 +298,9 @@ static Vector3 ModifyLight(int x, int y, float r, float g, float b) {
 }
 ```
 
+
 Fourthly, lavaCheck:
+
 The tenth parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for when the lavastyle should be active. The vanilla LavaStyles use the ``Main.waterStyle`` and ``Main.LocalPlayer.ZoneUnderworldHeight`` to activate each of their lavastyles. We'll do the same for this lavastyle to show that it should register only when ExampleWaterStyle is active and when the player isn't in the underworld.
 
 For our example it should look like:
@@ -299,7 +313,9 @@ static bool IsLavaActive() {
 }
 ```
 
+
 For the first overload, lavafallGlow:
+
 The eleventh parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for whether the lavastyle should has its lavafalls have a glowmask or not. Some lavastyles might glow very faintly and the glowmask on the lavafalls can be a bit intense and out of place. This boolean allows for users to disable the glowmask for their style.
 
 For our example it should look like:
@@ -312,8 +328,10 @@ static bool lavafallGlowmask() {
 }
 ```
 
+
 For the second overload, buff:
-The twelfth parameter here has the type ``Func<Player, NPC, int, Action>``. The method created must return ``Action`` and has a Player parameter, NPC parameter and a int parameter (player, npc, onfireDuration). This gets the extra buff code for the lavastyle. Return ``null`` as this is more or less a void like method required to have a return type that isn't a void. It is recommended that the user checks if Player and NPC is null before doing a section of code for each one of them.
+
+The twelfth parameter here has the type ``Func<Player, NPC, int, Action>``. The method created must return ``Action`` and has a Player parameter, NPC parameter and a int parameter (player, npc, onfireDuration). This allows to insert our own buff code where the ``On fire!`` buff would usually/is given. Return ``null`` as this is more or less a void like method required to have a return type that isn't a void. It is recommended that the user checks if Player and NPC is null before doing a section of code for each one of them.
 
 For our example it should look like:
 ```
@@ -334,8 +352,10 @@ if (npc != null)
 }
 ```
 
+
 Lastly, keepFire:
-The thirteenth parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for whether the lavastyle should keep the On Fire! debuff. Some lavastyles don't mess with buffs or provide another buff alongside On Fire!
+
+The thirteenth parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for whether the lavastyle should keep the On Fire! debuff. Some lavastyles don't mess with buffs or provide another buff alongside ``On Fire!``.
 For our example it should look like:
 ```
 Func<bool> keepFire = InflictsOnFire; 
@@ -346,7 +366,7 @@ static bool InflictsOnFire() {
 }
 ```
 
-All of these delegates allow code to be ran like as if we were overriding a hook and each delegate will be ran at the same point in time as each of those override hooks. 
+All of these delegates allow code to be ran like as if we were overriding a hook and each delegate will be ran at the same point in time as each of the ModLavaStyle override hooks explained in the [Strong Reference](https://github.com/Lion8cake/BiomeLava/wiki/Strong-Reference) section. 
 
 That is all you need to know when making your own ModLavaStyle, the example below shows a full example of what all of this combined looks like.
 # Example
