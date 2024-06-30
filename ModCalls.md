@@ -137,7 +137,7 @@ namespace ExampleMod.Content.Biomes
 
 Using the now setup ModSystem we can now use this to call biomelava's ModLavaStyle. The following is how to use a modcall:
 
-## ModCall Creation
+## Using Mod.Call in practice
 
 Using the setup ModSystem in the previous section or to be put in its own area in your own mod we then have to call the code to create our ModLavaStyle and have it register to the LavaStyleLoader inside the biomelava. 
 This section is for users who haven't ever or have rarely made a modcall before.
