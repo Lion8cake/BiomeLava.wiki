@@ -152,6 +152,70 @@ Mod.Call(/*parameters here*/);
 
 Coming back to the topic of BiomeLava our modcall will follow the same structure calling ``Mod.Call`` both our instanced Mod that got the BiomeLava mod and using the parameters set up by biomelava.
 
-As stated in the start biomelava has 3 modcalls that the user can call apon. 
+As stated in the start biomelava has 3 modcalls that the user can call apon. These can be found [here](https://github.com/Lion8cake/BiomeLava/wiki/ModCalls#modcalls-available). For the sake of this tutorial we will be using the longest one (last one) that includes both lavafallGlowmaks and the lava buffs with our created Mod instance containing BiomeLava called ``BiomeLavaMod`` from previous. 
+
+We'll create unfilled local variables for almost ever parameter to make sure we are using the correct parameter type. The first parameter will be just the string ``"ModlavaStyle"`` to indicate that we want to create our own ModLavaStyle. It should all look like this:
+
+```
+			Mod mod = null; //variables
+			string name = null;
+			string texture = null;
+			string block = null;
+			string slope = null;
+			string waterfall = null;
+
+			Func<int> dust = null; //Funcs/delegates
+			Func<int> gore = null;
+			Func<int, int, float, float, float, Vector3> color = null;
+			Func<bool> lavaCheck = null;
+
+			Func<bool> lavafallGlow = null; //overload 1 Func
+
+			Func<Player, NPC, int, Action> buff = null; //overload 2 Funcs
+			Func<bool> keepFire = null;
+
+			BiomeLavaMod.Call("ModLavaStyle", mod, name, texture, block, slope, waterfall, dust, gore, color, lavaCheck, lavafallGlow, buff, keepFire);
+```
+
+As you can see the modcall starts with "ModLavaStyle" and then has the following parameters in that order. KEEP IN MIND, the parameters MUST be in that order otherwise the modcall will be unable to find you creating your ModLavaStyle and will throw an exception. Since each local variable is null this code wont run. Lets fix that...
+
+## Starting Variables
+
+This section will walkthrough the first 6 parameters of the modcall, namely: 
+The mod instance
+Modlavastyle name
+liquid texture
+block texture
+slope texture
+waterfall texture
+
+Firstly, mod:
+The first parameter here is for a ``Mod``, this is for your mod's instanced mod. This can be gotten either by using the keyword ``this`` in your inherited mod class auto generated with your mod's name as the class name or in any other class can be gotten either with the keyword ``Mod``.
+
+For our example it should look like:
+
+``Mod mod = Mod;``
+
+Secondly, name:
+The second parameter here is for a ``string``, this is for your liquid's name. This is what the lavastyleloader uses to identify the lavastyle as. This can be set to anything but remember that no two ModLavaStyles can have the same name. Here we'll set it to what we want our ModLavaStyle to be known by which we will use ``"ExampleModLavaStyle"``
+
+For our example it should look like:
+
+``string name = "ExampleModLavaStyle";``
+
+Thirdly, Fourthly, Fifthly and lastly, texture:
+The third, fourth, fifth and sixth parameter here is for another ``string``, this is for the path to your liquid's texture, liquid's block texture, liquid's slope texture and the liquid's waterfall texture. This should include the Modname + the folders between + Asset name.
+
+For our example it should look like (also what the asset should look like):
+```
+string texture = Mod.Name + "/Content/Biomes/ExampleModLavaStyle";
+string block = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Block";
+string slope = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Slope";
+string waterfall = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Waterfall";
+```
+![ExampleLavaStyle](https://github.com/Lion8cake/BiomeLava/assets/69915693/904f9251-c8e1-421d-8183-eb25c2cc5d08)
+![ExampleLavaStyle_Block](https://github.com/Lion8cake/BiomeLava/assets/69915693/b7237275-89ae-4dd4-aaf6-681647d25c2a)
+![ExampleLavaStyle_Slope](https://github.com/Lion8cake/BiomeLava/assets/69915693/e9e6c017-185b-4e13-871b-43c668a4bd71)
+![ExampleLavaStyle_Waterfall](https://github.com/Lion8cake/BiomeLava/assets/69915693/b256c271-b112-442a-b15b-ac2ceebe7c5b)
 
 ## Funcs and delegates
