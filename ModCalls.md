@@ -182,12 +182,12 @@ As you can see the modcall starts with "ModLavaStyle" and then has the following
 ## Starting Variables
 
 This section will walkthrough the first 6 parameters of the modcall, namely: 
-The mod instance
-Modlavastyle name
-liquid texture
-block texture
-slope texture
-waterfall texture
+* The mod instance
+* Modlavastyle name
+* liquid texture
+* block texture
+* slope texture
+* waterfall texture
 
 Firstly, mod:
 The first parameter here is for a ``Mod``, this is for your mod's instanced mod. This can be gotten either by using the keyword ``this`` in your inherited mod class auto generated with your mod's name as the class name or in any other class can be gotten either with the keyword ``Mod``.
@@ -219,3 +219,84 @@ string waterfall = Mod.Name + "/Content/Biomes/ExampleModLavaStyle_Waterfall";
 ![ExampleLavaStyle_Waterfall](https://github.com/Lion8cake/BiomeLava/assets/69915693/b256c271-b112-442a-b15b-ac2ceebe7c5b)
 
 ## Funcs and delegates
+
+This section will walkthrough the last few variables that use funcs/delegates, namely: 
+* Dust ID
+* Gore ID
+* Light Color/ModifyLight
+* Active
+* Glowmask bool
+* Buff void
+* Onfire bool
+
+Firstly, how do I use Func<int>/Func<Player, NPC, int, Action>?
+
+Funcs/delegates are the use of putting methods into a variables listed as Func<>s. Each delegate requires a method and for biomelava each parameter should have its own method. The Func determines what parameters the method can have and what the method must return. The last type in the Func is what the method must return and the others are parameters. All code inside each method will be ran when the parameter is called.
+
+Heres an example of a Func/delegate in the context of our ExampleModLavaStyle.
+
+```
+Public override void Load() {
+    Func<int> dust = GetSplashDust;
+}
+
+static int GetSplashDust() {
+    return DustID.Confetti;
+}
+```
+
+Each delegate parameter will use a new method that returns a value.
+
+Firstly, dust:
+The seventh parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Dust ID for the splash dusts for your lavastyle. Return DustID.Lava if you want the normal lava dust bubbles.
+
+For our example it should look like:
+```
+Func<int> dust = GetSplashDust; 
+//Rest of Load()
+
+static int GetSplashDust() {
+    return DustID.Honey;
+}
+```
+
+Secondly, gore:
+The eighth parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Gore ID for the lava droplet gore for your lavastyle. Return GoreID.LavaDrip if you want the normal lava gore droplet.
+
+For our example it should look like:
+```
+Func<int> gore = GetDropletGore; 
+//Rest of Load()
+
+static int GetDropletGore() {
+    return GoreID.HoneyDrip;
+}
+```
+
+Thirdly, gore:
+The nineth parameter here has the type ``Func<int, int, float, float, float, Vector3>``. The method created must return ``Vector3`` and has two int parameters and 3 float parameters (x, y, r, g, b). This gets the Light color for the lavastyle. Return ``new Vector3(r, g, b)`` if you want to keep the classic orange light color. The provided x and y parameters can be used to modify at what position does the lava glow a different color.
+
+For our example it should look like:
+```
+Func<int> color = ModifyLight; 
+//Rest of Load()
+
+static Vector3 ModifyLight(int x, int y, float r, float g, float b) {
+    return new Vector3(1f, 1f, 1f);
+}
+```
+
+Fourth, lavaCheck:
+The eighth parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Gore ID for the lava droplet gore for your lavastyle. Return GoreID.LavaDrip if you want the normal lava gore droplet.
+
+For our example it should look like:
+```
+Func<int> gore = GetDropletGore; 
+//Rest of Load()
+
+static int GetDropletGore() {
+    return GoreID.HoneyDrip;
+}
+```
+
+# Example
