@@ -2,7 +2,7 @@ BiomeLava has support for ModCalls. If you don't wish to have this mod be requir
 
 # ModCalls
 
-BiomeLava currently has 3 modcalls which are all variants of adding a new ModLavaStyle. Each ModCall MUST be put into a Load override method otherwise it will load too late and won't be added. 
+BiomeLava currently has 3 modcalls, which are all variants of adding a new ModLavaStyle. Each ModCall MUST be put into a Load override method otherwise it will load too late and won't be added. 
 
 ### Modcalls available 
 Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
@@ -14,7 +14,7 @@ Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
 
 ## Parameters
 
-``mod (Mod)``: This gets the mod adding the lavastyle, this allows to track which mod added the lavastyle and allows for lavastyles to be named the same but owned by different mods allow for less conficts.
+``mod (Mod)``: This gets the mod adding the lavastyle, this allows to track which mod added the lavastyle and allows for lavastyles of the same name by different mods without conflicts.
 
 ``name (string)``: This gets the name of the lavastyle, this allows to track each lavastyle and what lavastyle adds what. This also allows for more than 1 lavastyle per mod using modcalls (think of this as the class name of the inherited ModLavaStyle as if you were making a Strong Reference ModLavaStyle)
 
@@ -30,38 +30,38 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 
 ``dustID (Func<int>)``: 
 * This is used so the lava knows what dust to use when something collides with the lavastyle.
-* Returns int
+* Returns ``int``
 * Runs on content initialization
 
 ``goreID (Func<int>)``: 
 * This is used so the lava knows what gore to use when lava drips from a droplet tile.
-* Returns int
+* Returns ``int``
 * Runs on content initialization
 
 ``lightColor (Func<int, int, float, float, float, Vector3>)``: 
-* This is used so the lava knows what dust to use when something collides with the lavastyle. The first two ints inside the Func are for the x and y position of liquid and waterfall emitting the light. The next 3 floats are used for getting the usual r, g and b values to modify into the liquids own color. 
-* Returns Vector3, which is the light color. If you want to modify say just r then use the g and b floats given in the vector3.
+* This is used so the lava knows what color to produce when emitting light. The first two ints inside the Func are for the x and y position of liquid and waterfall. The next 3 floats are used for getting the usual r, g and b values to modify into the liquids own color. 
+* Returns ``Vector3``, which is the light color. If you want to modify say just r then use the g and b floats given in the vector3.
 * Runs every frame when liquids are given light
 
 ``active (Func<bool>)``: 
 * This is used so the lava knows when to activate.
-* Returns bool
-* Runs on content initialization
+* Returns ``bool``
+* Runs every frame when drawing the liquids
 
 ``waterfallGlowmask (Func<bool>)``: 
 * This is used so the lava knows whether or not to allow the waterfalls to have a glowmask or not.
-* Returns bool
+* Returns ``bool``
 * Runs on content initialization
 
 ``buffID (Func<Player, NPC, int, Action)``: 
-* This is used to inflict debuffs onto players and npcs. The first Player is used to get the instanced player. The second NPC is used to get the instanced npc. The third int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if its null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. 
-* Returns Action, but its recommended to return null when making the delegate as Action is there as a sort of void for the user to do what they want for the buffs. 
+* This is used to inflict debuffs onto players and npcs. The Player is used to get the instanced player. The NPC is used to get the instanced npc. The int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if it's null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. 
+* Returns ``Action``, but its recommended to return null when making the delegate as Action is there as a sort of void for the user to do what they want for the buffs. 
 * Runs Every time a player or NPC is given the On Fire! debuff when colliding with lava.
 * Is NOT called when the config ``Lava style debuffs`` is disabled
 
 ``keepOnFire (Func<bool>)``: 
-* This is used so the lava knows whether or not to allow On Fire! to still be inflicted apon entering the lavastyle.
-* Returns bool
+* This is used so the lava knows whether or not to allow ``On Fire!`` to still be inflicted apon entering the lavastyle.
+* Returns ``bool``
 * Runs on content initialization
 * Is NOT called when the config ``Lava style debuffs`` is disabled
 
@@ -142,7 +142,7 @@ Using the now setup ModSystem we can now use this to call biomelava's ModLavaSty
 Using the setup ModSystem in the previous section or to be put in its own area in your own mod we then have to call the code to create our ModLavaStyle and have it register to the LavaStyleLoader inside the biomelava. 
 This section is for users who haven't ever or have rarely made a modcall before.
 
-Mod calls are a way of calling a chunk of code setup by a mod. This wiki won't show how to create your own modcall but you can find examples of how to make your own modcall inside of [ExampleMod](https://github.com/tModLoader/tModLoader/blob/2f6c9a25a3ac178af30f8bd58e1c411b77ab006d/ExampleMod/ExampleMod.ModCalls.cs). Modcalls can have a near infinite number of different parameters to use to call each chunk of code setup by a mod. If a mod doesn't have a modcall setup, the modcall will throw an exception, this is the same for biomelava. Putting in the wrong amount, or incorrect parameters for the modcall will result in an expectation being thrown. 
+Mod calls are a way of calling a chunk of code setup by a mod. This wiki won't show how to create your own modcall but you can find examples of how to make your own modcall inside of [ExampleMod](https://github.com/tModLoader/tModLoader/blob/2f6c9a25a3ac178af30f8bd58e1c411b77ab006d/ExampleMod/ExampleMod.ModCalls.cs). Modcalls can have a near infinite number of different parameters to use, to call each chunk of code setup by a mod. If a mod doesn't have a modcall setup, the modcall will throw an exception, this is the same for biomelava. Putting in the wrong amount, or incorrect parameters for the modcall will result in an expectation being thrown. 
 
 Modcalls can be called by using the following code:
 ```
@@ -150,9 +150,9 @@ Mod.Call(/*parameters here*/);
 //Mod is also instanced, this is used to get the mod that has the appropriate modcall 
 ```
 
-Coming back to the topic of BiomeLava our modcall will follow the same structure calling ``Mod.Call`` both our instanced Mod that got the BiomeLava mod and using the parameters set up by biomelava.
+Coming back to the topic of BiomeLava, our modcall will follow the same structure calling ``Mod.Call`` both our instanced Mod that got the BiomeLava mod and using the parameters set up by biomelava.
 
-As stated in the start biomelava has 3 modcalls that the user can call apon. These can be found [here](https://github.com/Lion8cake/BiomeLava/wiki/ModCalls#modcalls-available). For the sake of this tutorial we will be using the longest one (last one) that includes both lavafallGlowmaks and the lava buffs with our created Mod instance containing BiomeLava called ``BiomeLavaMod`` from previous. 
+As stated in the start biomelava has 3 modcalls that the user can call apon. These can be found [here](https://github.com/Lion8cake/BiomeLava/wiki/ModCalls#modcalls-available). For the sake of this tutorial we will be using the longest one (last one) that includes both lavafallGlowmasks and the lava buffs with our created Mod instance containing BiomeLava called ``BiomeLavaMod`` from previously. 
 
 We'll create unfilled local variables for almost ever parameter to make sure we are using the correct parameter type. The first parameter will be just the string ``"ModlavaStyle"`` to indicate that we want to create our own ModLavaStyle. It should all look like this:
 
@@ -183,7 +183,7 @@ As you can see the modcall starts with "ModLavaStyle" and then has the following
 
 This section will walkthrough the first 6 parameters of the modcall, namely: 
 * The mod instance
-* Modlavastyle name
+* ModlavaStyle name
 * liquid texture
 * block texture
 * slope texture
