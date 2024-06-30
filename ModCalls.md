@@ -92,8 +92,44 @@ Inside this new class we then have to get the BiomeLava mod. If you plan on addi
 
 Tmodloader gives us a very simple and easy to use tool to find mods that we don't have to reference in our mod by getting its class name as a string but first we should create a field to store the biomelava mod. We create a new field thats public, static and readonly and its type is ``Mod`` that is also nullable (the ``?`` after the keyword ``Mod``):
 
-``public static readonly Mod? BiomeLava``
+``public static readonly Mod? BiomeLavaMod``
 
-we then set this field to the BiomeLava mod by using ``ModLoader.TryGetMod``. This method will output either the ``true`` or ``false`` depending on whether the mod is enabled or not. In TryGetMod's first parameter we should put the string ``"BiomeLava"`` as this is biomelava's internal name that it's identified by in tmodloader. With the second and last parameter we then out a new Mod variable that we set the field with. If the ``ModLoader.TryGetMod`` is false then we equate the field to null to signify that the mod (biomelava) isn't enabled. This should look something like:
+We then set this field to the BiomeLava mod by using ``ModLoader.TryGetMod``. This method will output either the ``true`` or ``false`` depending on whether the mod is enabled or not. In TryGetMod's first parameter we should put the string ``"BiomeLava"`` as this is biomelava's internal name that it's identified by in tmodloader. With the second and last parameter we then out a new Mod variable that we set the field with. If the ``ModLoader.TryGetMod`` is false then we equate the field to null to signify that the mod (biomelava) isn't enabled. This should look something like:
 
 ``ModLoader.TryGetMod("BiomeLava", out Mod obtainedMod) ? obtainedMod : null``
+
+After creating this new field (for this example called ``BiomeLavaMod``) we then should create a load hook to put the modcalls into. We can do this by using Visual Studio's IDE auto-fill to get our ``Override void Load() { }``. Inside this hook we then should check for if biomelava is loaded or not, this prevents trying to modcall on a null mod and throwing an expectation. We can do this by creating an if statement, check if ``BiomeLavaMod`` is equal to null, and if it is, return. (alternatively we can create an if statement, check if ``BiomeLavaMod`` is NOT null and then run the modcall code inside that if statement).
+
+***
+
+After all of the following we should now have a file that looks like the following:
+
+```
+using Terraria.ModLoader;
+using Terraria;
+using System;
+using Microsoft.Xna.Framework;
+
+namespace ExampleMod.Content.Biomes
+{
+	public class ExampleModLavaStyle : ModSystem
+	{
+		public static readonly Mod? BiomeLavaMod = ModLoader.TryGetMod("BiomeLava", out Mod obtainedMod) ? obtainedMod : null;
+
+		public override void Load()
+		{
+			if (BiomeLavaMod == null)
+			{
+				return;
+			}
+			//Code here
+
+			//Or
+			if (BiomeLavaMod != null)
+			{
+				//Code here
+			}
+		}
+	}
+}
+```
