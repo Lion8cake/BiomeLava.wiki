@@ -273,12 +273,12 @@ static int GetDropletGore() {
 }
 ```
 
-Thirdly, gore:
+Thirdly, color:
 The nineth parameter here has the type ``Func<int, int, float, float, float, Vector3>``. The method created must return ``Vector3`` and has two int parameters and 3 float parameters (x, y, r, g, b). This gets the Light color for the lavastyle. Return ``new Vector3(r, g, b)`` if you want to keep the classic orange light color. The provided x and y parameters can be used to modify at what position does the lava glow a different color.
 
 For our example it should look like:
 ```
-Func<int> color = ModifyLight; 
+Func<int, int, float, float, float, Vector3> color = ModifyLight; 
 //Rest of Load()
 
 static Vector3 ModifyLight(int x, int y, float r, float g, float b) {
@@ -286,17 +286,66 @@ static Vector3 ModifyLight(int x, int y, float r, float g, float b) {
 }
 ```
 
-Fourth, lavaCheck:
-The eighth parameter here has the type ``Func<int>``. The method created must return ``int`` and has no parameters. This gets the Gore ID for the lava droplet gore for your lavastyle. Return GoreID.LavaDrip if you want the normal lava gore droplet.
+Fourthly, lavaCheck:
+The tenth parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for when the lavastyle should be active. The vanilla LavaStyles use the ``Main.waterStyle`` and ``Main.LocalPlayer.ZoneUnderworldHeight`` to activate each of their lavastyles. We'll do the same for this lavastyle to show that it should register only when ExampleWaterStyle is active and when the player isn't in the underworld.
 
 For our example it should look like:
 ```
-Func<int> gore = GetDropletGore; 
+Func<bool> lavaCheck = IsLavaActive; 
 //Rest of Load()
 
-static int GetDropletGore() {
-    return GoreID.HoneyDrip;
+static bool IsLavaActive() {
+    return !Main.LocalPlayer.ZoneUnderworldHeight && Main.waterStyle == ModContent.GetInstance(ExampleWaterStyle).Slot;
 }
 ```
+
+For the first overload, lavafallGlow:
+The eleventh parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for whether the lavastyle should has its lavafalls have a glowmask or not. Some lavastyles might glow very faintly and the glowmask on the lavafalls can be a bit intense and out of place. This boolean allows for users to disable the glowmask for their style.
+
+For our example it should look like:
+```
+Func<bool> lavafallGlow = lavafallGlowmask; 
+//Rest of Load()
+
+static bool lavafallGlowmask() {
+    return true;
+}
+```
+
+For the second overload, buff:
+The twelfth parameter here has the type ``Func<Player, NPC, int, Action>``. The method created must return ``Action`` and has a Player parameter, NPC parameter and a int parameter (player, npc, onfireDuration). This gets the extra buff code for the lavastyle. Return ``null`` as this is more or less a void like method required to have a return type that isn't a void. It is recommended that the user checks if Player and NPC is null before doing a section of code for each one of them.
+
+For our example it should look like:
+```
+Func<Player, NPC, int, Action> buff = InflictDebuff; 
+//Rest of Load()
+
+static Action InflictDebuff(Player player, NPC npc, int onfireDuration) {
+int buffID = BuffID.Ironskin;
+if (player != null)
+{
+	player.AddBuff(buffID, (int)(onfireDuration * 1.5));
+}
+if (npc != null)
+{
+	npc.AddBuff(buffID, (int)(onfireDuration * 1.5));
+}
+    return null;
+}
+```
+
+Lastly, keepFire:
+The thirteenth parameter here has the type ``Func<bool>``. The method created must return ``bool`` and has no parameters. This gets the boolean for whether the lavastyle should keep the On Fire! debuff. Some lavastyles don't mess with buffs or provide another buff alongside On Fire!
+For our example it should look like:
+```
+Func<bool> keepFire = InflictsOnFire; 
+//Rest of Load()
+
+static bool InflictsOnFire() {
+    return false;
+}
+```
+
+
 
 # Example
