@@ -63,3 +63,8 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 * Returns bool
 * Runs on content initialization
 * Is NOT called when the config ``Lava style debuffs`` is disabled
+
+# Usage
+For those who haven't used or have barely used modcalls before this following section is to help setup and give a guide on how modcalls work and how to set up BiomeLava's modcalls and delegates.
+
+## Setup
