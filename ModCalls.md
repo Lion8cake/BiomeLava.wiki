@@ -4,6 +4,7 @@ BiomeLava has support for ModCalls. If you don't wish to have this mod be requir
 
 BiomeLava currently has 3 modcalls which are all variants of adding a new ModLavaStyle. Each ModCall MUST be put into a Load override method otherwise it will load too late and won't be added. 
 
+### Modcalls available 
 Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
 * Call("ModLavaStyle", mod, name, texture, blocktexture, slopetexture, waterfalltexture, dustID, goreID, lightColor, active)
 
