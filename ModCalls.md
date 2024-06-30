@@ -133,3 +133,24 @@ namespace ExampleMod.Content.Biomes
 	}
 }
 ```
+
+Using the now setup ModSystem we can now use this to call biomelava's ModLavaStyle. The following is how to use a modcall:
+
+## ModCall Creation
+
+Using the setup ModSystem in the previous section or to be put in its own area in your own mod we then have to call the code to create our ModLavaStyle and have it register to the LavaStyleLoader inside the biomelava. 
+This section is for users who haven't ever or have rarely made a modcall before.
+
+Mod calls are a way of calling a chunk of code setup by a mod. This wiki won't show how to create your own modcall but you can find examples of how to make your own modcall inside of [ExampleMod](https://github.com/tModLoader/tModLoader/blob/2f6c9a25a3ac178af30f8bd58e1c411b77ab006d/ExampleMod/ExampleMod.ModCalls.cs). Modcalls can have a near infinite number of different parameters to use to call each chunk of code setup by a mod. If a mod doesn't have a modcall setup, the modcall will throw an exception, this is the same for biomelava. Putting in the wrong amount, or incorrect parameters for the modcall will result in an expectation being thrown. 
+
+Modcalls can be called by using the following code:
+```
+Mod.Call(/*parameters here*/);
+//Mod is also instanced, this is used to get the mod that has the appropriate modcall 
+```
+
+Coming back to the topic of BiomeLava our modcall will follow the same structure calling ``Mod.Call`` both our instanced Mod that got the BiomeLava mod and using the parameters set up by biomelava.
+
+As stated in the start biomelava has 3 modcalls that the user can call apon. 
+
+## Funcs and delegates
