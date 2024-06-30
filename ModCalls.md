@@ -64,7 +64,26 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 * Runs on content initialization
 * Is NOT called when the config ``Lava style debuffs`` is disabled
 
-# Usage
+# Usage/Tutorial/Example walk-through
 For those who haven't used or have barely used modcalls before this following section is to help setup and give a guide on how modcalls work and how to set up BiomeLava's modcalls and delegates.
 
 ## Setup
+For Biomelava's modcalls you need to setup before you can run Mod.Call() so we'll walkthrough what is needed to setup before calling.
+
+Firstly it is _recommended_ that a new ModSystem is created to put your ModLavaStyle in to keep track of what ModLavaStyles your mod has although it isn't explicitly required to be put into a ModSystem, all it **requires** is to be in a class that has a Load() override. 
+
+For the sake of this tutorial we will be putting our own ModLavaStyle in its own ModSystem. We'll name this ModSystem ``ExampleModLavaStyle``
+
+```
+using Terraria.ModLoader;
+using Terraria;
+using System;
+using Microsoft.Xna.Framework;
+
+namespace ExampleMod
+{
+	public class ExampleModLavaStyle : ModSystem
+	{
+	}
+}
+```
