@@ -53,7 +53,7 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 * Returns ``bool``
 * Runs on content initialization
 
-``buffID (Func<Player, NPC, int, Action)``: 
+``buffID (Func<Player, NPC, int, Action>)``: 
 * This is used to inflict debuffs onto players and npcs. The Player is used to get the instanced player. The NPC is used to get the instanced npc. The int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if it's null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. 
 * Returns ``Action``, but its recommended to return null when making the delegate as Action is there as a sort of void for the user to do what they want for the buffs. 
 * Runs Every time a player or NPC is given the On Fire! debuff when colliding with lava.
