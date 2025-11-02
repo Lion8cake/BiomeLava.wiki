@@ -2,7 +2,7 @@ BiomeLava has support for ModCalls. If you don't wish to have this mod be requir
 
 # ModCalls
 
-BiomeLava currently has 3 modcalls, which are all variants of adding a new ModLavaStyle. Each ModCall MUST be put into a Load override method otherwise it will load too late and won't be added. 
+BiomeLava currently has 7 modcalls, 3 of which are all variants of adding a new ModLavaStyle. Each of these ModCalls MUST be put into a Load override method otherwise it will load too late and won't be added. The rest of the modcalls are used in getting and setting some variables/info.
 
 ### Modcalls available 
 Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
@@ -12,7 +12,18 @@ Each modcall is an overload of the main "ModLavaStyle" call. These calls are:
 
 * Call("ModLavaStyle", mod, name, texture, blocktexture, slopetexture, waterfalltexture, dustID, goreID, lightColor, active, waterfallGlowmask, buffID, keepOnFire)
 
+* Call("GetActiveLavaFountainColor")
+
+* Call("SetActiveLavaFountainColor", lavastyleindex)
+
+* Call("SetActiveLavaFountainColor", mod, name)
+
+* Call("GetModLavaStyle", mod, name)
+
 ## Parameters
+
+### "ModLavaStyle"
+This call MUST be called in the Load hook
 
 ``mod (Mod)``: This gets the mod adding the lavastyle, this allows to track which mod added the lavastyle and allows for lavastyles of the same name by different mods without conflicts.
 
@@ -53,9 +64,8 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 * Returns ``bool``
 * Runs on content initialization
 
-``buffID (Func<Player, NPC, int, Action>)``: 
+``buffID (Action<Player, NPC, int>)``: 
 * This is used to inflict debuffs onto players and npcs. The Player is used to get the instanced player. The NPC is used to get the instanced npc. The int is used to get the duration of the OnFire debuff. It is recommended that Player and NPC is checked for if it's null first before doing the npc or player code. All code is not ran in multiplayer for NPCs. 
-* Returns ``Action``, but its recommended to return null when making the delegate as Action is there as a sort of void for the user to do what they want for the buffs. 
 * Runs Every time a player or NPC is given the On Fire! debuff when colliding with lava.
 * Is NOT called when the config ``Lava style debuffs`` is disabled
 
@@ -64,6 +74,30 @@ The rest uses a Func (delegate) to create a space similar to any of the override
 * Returns ``bool``
 * Runs on content initialization
 * Is NOT called when the config ``Lava style debuffs`` is disabled
+
+### "GetActiveLavaFountainColor"
+This call is used to get the current lava index of the fountain color obtained
+
+Returns:
+``lavaStyleIndex (int)``: This is the index of the lavastyle gotten through this mod call
+
+### "SetActiveLavaFountainColor"
+This call is used to set the current lava fountain style, there are 2 overloads (ones using just the lava index, and other that uses mod + lava style name)
+
+``lavaStyleIndex (int)``: This is the lava style index used to set the lava fountain style
+
+OR
+
+``mod (Mod)``: This gets the mod of the lavastyle
+
+``name (string)``: This uses the name of the lavastyle that you want to set as the lava fountain style, if the name is incorrect then the call will return false
+
+### "GetModLavaStyle"
+This call is used to get the lava style index of any modded lavastyle
+
+``mod (Mod)``: This gets the mod of the lavastyle
+
+``name (string)``: This uses the name of the lavastyle that you want to set as the lava fountain style, if the name is incorrect then this will throw an exception
 
 # Usage/Tutorial/Example walk-through
 For those who haven't used or have barely used modcalls before this following section is to help setup and give a guide on how modcalls work and how to set up BiomeLava's modcalls and delegates.
@@ -456,3 +490,26 @@ namespace ExampleMod.Content.Biomes
 	}
 }
 ```
+
+# Lava Fountain Example
+Lava fountains now have mod call support as of the 1.1.2 update which allows modders to add them without having to hard reference biome lava
+
+They are much larger to implement while simple in mod call (a singular line to modify the lava style provided by the fountain) in which below will link to an in use example of a lava fountain being added by a mod via mod call support
+
+Item Code:
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/Items/ConfectionLavaFountain.cs
+
+Item Texture:
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/Items/ConfectionLavaFountain.png
+
+Tile Code:
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/Tiles/ConfectionLavaFountain.cs
+
+Tile Texture:
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/Tiles/ConfectionLavaFountain.png
+
+Tile Highlight Texture: 
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/Tiles/ConfectionLavaFountain_Highlight.png
+
+NPC Shop Code:
+https://github.com/Lion8cake/ConfectionREBAKED/blob/main/ModSupport/BiomeLava/NPCs/BiomeLavaShopEditor.cs
